@@ -1,6 +1,46 @@
 [
     {
         "category": "Software",
+        "title": "Signal",
+        "subtitle": "Built an IBM seller tool that uses public company signals to prioritize accounts and personalize outreach",
+        "img": "/assets/img/portfolio/Signal.jpg",
+        "link": "/assets/files/SignalDeck.pdf",
+        "year": "2026"
+    },
+    {
+        "category": "GameDev",
+        "title": "EM Overhaul",
+        "subtitle": "Esports Manager 2026 mod: fixes, performance, and match AI trained on pro CS2 matches (OpenCS2 data). Built with Claude Code",
+        "img": "/assets/img/portfolio/EMOverhaul.jpg",
+        "link": "",
+        "year": "2026"
+    },
+    {
+        "category": "Software",
+        "title": "Demo Hub",
+        "subtitle": "Chrome extension that gathers IBM product demos into one dashboard, built in a week for live events",
+        "img": "/assets/img/portfolio/DemoHub.jpg",
+        "link": "/assets/files/DemoHub.pdf",
+        "year": "2026"
+    },
+    {
+        "category": "Software",
+        "title": "RoB",
+        "subtitle": "Rhythm of Business: a Chrome extension bringing business reports into one view, with an AI assistant sidebar",
+        "img": "/assets/img/portfolio/RoB.jpg",
+        "link": "/assets/files/RoB.pdf",
+        "year": "2026"
+    },
+    {
+        "category": "GameDev",
+        "title": "Blob Roguelike",
+        "subtitle": "A 2D co-op action roguelite prototype for 1-4 players, made in Godot",
+        "img": "/assets/img/portfolio/BlobRoguelike.jpg",
+        "link": "/assets/files/BlobRoguelikeLaunch.mp4",
+        "year": "2026"
+    },
+    {
+        "category": "Software",
         "title": "Lili",
         "subtitle": "AI-powered research platform enabling literature summarization, filtering, analysis, and collaboration.",
         "img": "/assets/img/portfolio/Lili.jpg",
@@ -168,7 +208,7 @@
         "year": "2019"
     },
     {
-        "category": "Game Dev",
+        "category": "GameDev",
         "title": "TEDxPineCrestSchool",
         "subtitle": "Wrote and presented a TEDx talk on what goes into game design to a live audience",
         "img": "/assets/img/portfolio/TEDx.jpg",

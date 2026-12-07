@@ -300,7 +300,7 @@ class Carousel {
                   carouselItem.classList.add('carousel-item');
                   carouselItem.dataset.category = project.category;
                   carouselItem.dataset.year = project.year; // Add year data attribute
-                  carouselItem.innerHTML = `<a href="${project.link}"><img src="${project.img}" alt="${project.title}"></a>`;
+                  carouselItem.innerHTML = `<a ${project.link ? `href="${project.link}"` : ''}><img src="${project.img}" alt="${project.title}"></a>`;
                   return carouselItem;
                 });
                 this.items.sort((a, b) => b.dataset.year - a.dataset.year); // Sort by year, most recent first

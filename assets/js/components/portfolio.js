@@ -13,7 +13,7 @@ class PortfolioShowcase extends HTMLElement {
     this.innerHTML = `
         <div class="work__item">
             <div class="work__itemdiv">
-                <a href="` + link + `" class="work__img">
+                <a ` + (link ? `href="` + link + `"` : ``) + ` class="work__img">
                     <img src="` + img + `" title>
                     <div class="work__middle">
                         <div class="work__middletext">` + subtitle + `</div>
