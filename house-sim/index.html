@@ -3,9 +3,10 @@
 <title>House simulation: air, rain, heat</title>
 <script>
 /* theme and text size before the first paint: "auto" follows the system */
-var LOOK={theme:"auto",size:1};try{var o=JSON.parse(localStorage.getItem("house-look")||"{}");if(/^(auto|light|dark)$/.test(o.theme))LOOK.theme=o.theme;if(o.size>=.8&&o.size<=1.7)LOOK.size=+o.size}catch(e){}
+var LOOK={theme:"auto",size:1};try{var o=JSON.parse(localStorage.getItem("house-look")||"{}");if(/^(auto|light|dark)$/.test(o.theme))LOOK.theme=o.theme;if(o.size>=.8&&o.size<=1.7)LOOK.size=+o.size;if(/^(en|pt|es)$/.test(o.lang))LOOK.lang=o.lang}catch(e){}
+if(!LOOK.lang){LOOK.lang="en";for(var l of navigator.languages||[navigator.language||"en"]){l=l.slice(0,2).toLowerCase();if(/^(en|pt|es)$/.test(l)){LOOK.lang=l;break}}}
 var DARK=matchMedia("(prefers-color-scheme: dark)");
-function applyLook(){var r=document.documentElement;r.dataset.theme=LOOK.theme==="auto"?(DARK.matches?"dark":"light"):LOOK.theme;r.style.setProperty("--fs",LOOK.size);try{localStorage.setItem("house-look",JSON.stringify(LOOK))}catch(e){}}applyLook();
+function applyLook(){var r=document.documentElement;r.dataset.theme=LOOK.theme==="auto"?(DARK.matches?"dark":"light"):LOOK.theme;r.style.setProperty("--fs",LOOK.size);r.style.setProperty("--fc",Math.min(LOOK.size,1.18));try{localStorage.setItem("house-look",JSON.stringify(LOOK))}catch(e){}}applyLook();
 </script>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--blue:#257de0;--panel:#fff;--page:#f3f5f6}
@@ -121,19 +122,46 @@ body.cine #full{display:flex;align-items:center;justify-content:center;position:
 @media(max-width:820px){#bar{padding-top:10px}.pre{display:flex;overflow-x:auto;gap:8px;margin:0 -16px;padding:2px 16px 6px;scroll-snap-type:x proximity;scroll-padding:16px;scrollbar-width:none}.pre::-webkit-scrollbar{display:none}.pre button{flex:0 0 auto;max-width:calc(210px*var(--fs));scroll-snap-align:start}}
 @media(max-height:520px) and (orientation:landscape){.pre{display:grid;margin:0;padding:0}.pre button{max-width:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-#tools [hidden]{display:none!important}</style></head><body>
+#tools [hidden]{display:none!important}
+/* ---------- compact layout ---------- */
+#top{flex-wrap:nowrap;align-items:flex-start}#now{flex:0 1 auto;min-width:0;max-width:calc(260px*var(--fs));padding:8px 13px}#now h1{font-size:calc(16px*var(--fs));margin:0;line-height:1.25}#now p,#now p span{font-size:calc(13px*var(--fs));line-height:1.35}#now p span{display:block}#now .sens{display:none}
+#sky{flex:none;margin-left:auto;gap:10px;padding:8px 13px 8px 9px;align-items:center}#sky[hidden]{display:none}
+#wi{width:auto;line-height:0}#wi svg{width:calc(40px*var(--fs));height:calc(40px*var(--fs));margin:0}
+#ow{border:0;padding:0;line-height:1.25}#ow b,#cw p b{display:block;font-size:calc(18px*var(--fs));white-space:nowrap}#ow span,#cw p span{display:block;font-size:calc(12.5px*var(--fs));color:var(--ink2);margin:0}#ow em{font-style:normal}
+#cw{gap:8px;padding-left:10px;line-height:1.25}#cw p{width:auto;max-width:calc(132px*var(--fs))}#comp{width:calc(54px*var(--fs));height:calc(54px*var(--fs))}#comp text{font-size:17px}#comp text.n{font-size:19px}
+h2,aside summary,aside details>summary{font-size:calc(13px*var(--fs));text-transform:none;letter-spacing:0;color:var(--ink);font-weight:650}h2{margin:16px 0 7px}
+aside details>summary,body.touch aside summary{padding:9px 0;margin:0;border-top:1px solid var(--line)}aside details{margin:0}aside details[open]{padding-bottom:8px}aside details:first-of-type{margin-top:16px}
+.pre{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pre button{padding:7px 10px;font-weight:600;line-height:1.25}.pre small{font-size:calc(12px*var(--fs));margin-top:1px}
+aside button,aside select{font-size:calc(13.5px*var(--fs))}body.touch aside button{min-height:42px;font-size:calc(14px*var(--fs))}body.touch aside select{font-size:max(16px,calc(14px*var(--fs)))}
+#view button,#mode button,#show button{flex:1 1 auto}#avgb,#view,#mode,#show{gap:6px}#avgb button{flex:1 1 auto}#avgb select{flex:0 1 auto}#doorsel{width:100%}
+#an{margin-top:6px!important}.note{font-size:calc(13px*var(--fs))}.note:empty{display:none}.keys{margin-top:8px}
+.lb{padding:3px 8px;font-size:calc(12px*var(--fs));line-height:1.2}.lb b{font-size:calc(14.5px*var(--fs))}.lb small{font-size:calc(11.5px*var(--fs))}
+#leg{font-size:calc(12.5px*var(--fs))}#tools{gap:5px}
+/* the button on the picture is only needed to bring the panels back: the panel has its own */
+body.touch:not(.cine) #full{display:none}
+@media(max-width:820px){#top{left:6px;right:6px;top:6px;gap:6px}#now,#sky{padding:6px 9px;border-radius:12px}#now{max-width:none}#now h1{font-size:calc(14px*var(--fs))}#now p,#now p span{font-size:calc(12px*var(--fs))}#sky{gap:8px}#ow b{font-size:calc(16px*var(--fs))}#ow span{font-size:calc(12px*var(--fs))}#wi svg{width:calc(34px*var(--fs));height:calc(34px*var(--fs))}#comp{width:calc(44px*var(--fs));height:calc(44px*var(--fs))}}
+@media(max-width:600px){#ow em,#ct{display:none}#top{flex-wrap:wrap}.lb{font-size:calc(11.5px*var(--fs))}.lb b{font-size:calc(13px*var(--fs))}.lb small{font-size:calc(11px*var(--fs))}}
+@media(min-width:601px) and (max-width:820px){#ct{display:block}}
+@media(max-width:820px) and (min-height:521px){.pre{display:flex}}
+@media(max-height:520px) and (orientation:landscape){#cw{display:none}.pre{grid-template-columns:1fr}}
+
+#avgb{flex-wrap:nowrap}#avgb button{flex:1 1 0}#avgb select{flex:0 0 auto}#pre em{font-style:normal}
+@media(min-width:821px){#pre em{display:none}}
+#top{--fs:var(--fc,1);flex-wrap:wrap}#now h1,#now p{white-space:nowrap}#pick td:first-child{white-space:nowrap}
+#view{display:grid;grid-template-columns:1fr 1fr}@media(min-width:601px) and (max-width:820px){#view{grid-template-columns:repeat(4,1fr)}}
+</style></head><body>
 <div id="stage"><canvas id="c" aria-label="3D view of the house with moving air and rain"></canvas><div id="labels"></div>
 <div id="top"><div id="now"><div id="txt" aria-live="polite"><h1>Loading the house…</h1></div></div>
 <div id="sky" hidden><div id="wi"></div><div id="ow"></div><div id="cw"><svg id="comp" width="88" height="88" viewBox="-50 -50 100 100" role="img"></svg><p id="ct"></p></div></div></div><div id="leg"></div><div id="pick" hidden></div></div>
 <aside>
-<div id="bar"><div id="tools"><a href="/" aria-label="Back to the website" title="Back to the website"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.500 4L6.500 10l6 6"/></svg></a><button id="theme"></button><button id="less" aria-label="Smaller text" title="Smaller text">A−</button><button id="more" aria-label="Larger text" title="Larger text">A+</button><button id="home" aria-label="Reset the view" title="Reset the view"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a6.500 6.500 0 1 1 .8 4.500M4 4v5h5"/></svg></button><button id="hide" aria-label="Hide all panels" title="Hide all panels (~)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 10s3-5 7.500-5 7.500 5 7.500 5-3 5-7.500 5-7.500-5-7.500-5zM4 16.500L16 3.500"/></svg></button><button id="screen" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.500V3h4.500M12.500 3H17v4.500M17 12.500V17h-4.500M7.500 17H3v-4.500"/></svg></button></div>
+<div id="bar"><div id="tools"><a href="/" aria-label="Back to the website" title="Back to the website"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.500 4L6.500 10l6 6"/></svg></a><button id="theme"></button><button id="lang" aria-label="Language: English" title="Language: English">EN</button><button id="less" aria-label="Smaller text" title="Smaller text">A−</button><button id="more" aria-label="Larger text" title="Larger text">A+</button><button id="home" aria-label="Reset the view" title="Reset the view"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a6.500 6.500 0 1 1 .8 4.500M4 4v5h5"/></svg></button><button id="hide" aria-label="Hide all panels" title="Hide all panels (~)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 10s3-5 7.500-5 7.500 5 7.500 5-3 5-7.500 5-7.500-5-7.500-5zM4 16.500L16 3.500"/></svg></button><button id="screen" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.500V3h4.500M12.500 3H17v4.500M17 12.500V17h-4.500M7.500 17H3v-4.500"/></svg></button></div>
 <div id="when"><button id="play">Play</button><label class="s"><span>Hour of the day</span><span id="hv"></span><input id="hour" type="range" min="0" max="23.9" step="0.1"></label></div></div>
-<h2>Real moments from the data</h2><div class="pre" id="pre"></div>
-<h2>Average day of the year</h2><div class="row" id="avgb"></div><div class="row" style="margin-top:6px"><select id="ad" aria-label="Day"></select><select id="am" aria-label="Month"></select></div>
+<h2>Real moments</h2><div class="pre" id="pre"></div>
+<h2>Average day of the year</h2><div class="row" id="avgb"><select id="ad" aria-label="Day"></select><select id="am" aria-label="Month"></select></div>
 <input id="an" type="range" min="1" max="365" step="1" aria-label="Day of the year" style="width:100%;accent-color:var(--blue);height:26px;margin:4px 0 0"><p class="note" id="avt" style="margin-top:2px"></p>
-<h2>What to look at</h2><div class="row" id="view"></div>
-<h2>Colour everything by</h2><div class="row" id="mode"></div><p class="note" id="tip"></p>
-<h2>House and doors</h2><div class="row" id="doors"></div><p class="note" id="inuse" hidden></p>
+<h2>View</h2><div class="row" id="view"></div>
+<h2>Colours</h2><div class="row" id="mode"></div><p class="note" id="tip"></p>
+<h2>Doors</h2><select id="doorsel" aria-label="Doors"></select><div id="doors" hidden></div><p class="note" id="inuse" hidden></p>
 <h2>Show</h2><div class="row" id="show"></div>
 <p class="note keys">Press <kbd>~</kbd> to hide all panels. <kbd>Shift</kbd> + <kbd>~</kbd> hides the air lines too.</p>
 <h2>Try your own weather</h2>
@@ -147,7 +175,7 @@ body.cine #full{display:flex;align-items:center;justify-content:center;position:
 <h2>Hot water and solar panels</h2><p class="note" id="hw" style="margin-top:0"></p>
 <details><summary>Table for this hour</summary><div id="tab"></div></details>
 <details><summary>Where the wind usually comes from</summary><div id="rose"></div></details>
-<details><summary>How this works</summary><p class="note">With no colouring chosen (click the chosen one again to switch it off), the house shows its <b>natural look</b>: the sun where it really is for that day and hour, with its shadows, lamps after dark and wet surfaces. The sun is not part of the three other colourings, so their colours match the scale.</p><p class="note"><b>What is measured.</b> Only two sensors in the roof spaces and the solar heater log check these numbers. No room, floor or wall temperature was ever measured, so read those as calculated estimates.<br><br>
+<details id="how"><summary>How this works</summary><p class="note">With no colouring chosen (click the chosen one again to switch it off), the house shows its <b>natural look</b>: the sun in an approximate position for that day and hour, with its shadows, lamps after dark and wet surfaces. The sun is not part of the three other colourings, so their colours match the scale.</p><p class="note"><b>What is measured.</b> Only two sensors in the roof spaces and the solar heater log check these numbers. No room, floor or wall temperature was ever measured, so read those as calculated estimates.<br><br>
 <b>Temperature.</b> EnergyPlus, a standard building simulation program, runs hour by hour with the walls, roof layers, doors, shade, rain and garden of the house. It gives one temperature per wall, floor, ceiling and roof slope, on both faces. The view blends neighbouring values, so the colours run smoothly from one surface to the next. Furniture, plants and neighbours are not calculated: they show the air around them.<br><br>
 <b>Humidity</b> is the humidity of the air next to the point. <b>Dampness</b> is about the surface itself: from 70% humidity right at the surface it starts to feel damp, at 100% water forms, and after that the colour shows how much water lies on it. For the garden it shows how full of water the top soil is. Rain, dew at night and drying are included.<br><br>
 <b>How the parts act on each other.</b> A standard formula for gusts and warm air rising sets most of the air that enters each room, and the 3D wind adds to it. This amount is only known within about a factor of two. That air changes temperature and humidity. Water that forms on a surface warms it a little, and water that dries cools it. Rain cools roofs and walls. The hot water tank warms the upper roof space, and that heat acts back on the tank. These parts are calculated in turns until they agree.<br><br>
@@ -160,6 +188,7 @@ body.cine #full{display:flex;align-items:center;justify-content:center;position:
 <b>Weather.</b> Wind and rain come from a weather model (Open-Meteo), because there is no station with open records nearby. Local gusts and showers can differ a lot. Temperature is a blend of that model and a weather station in the region. By day the weather sign compares the sunlight used here with a cloudless sky. At night, and when the sun is low, it uses the cloud cover from the weather model.</p></details>
 </aside>
 <script>
+document.querySelector("#txt h1").textContent={en:"Loading the house…",pt:"Carregando a casa…",es:"Cargando la casa…"}[LOOK.lang];
 /* old browsers stop before the page can start: tell the visitor */
 window.onerror=function(m){if(!window.__house){var t=document.getElementById("txt");if(t&&!/cannot show 3D/.test(t.innerHTML))t.innerHTML="<h1>This browser cannot run the simulation</h1><p>Please update it: Safari 15, Chrome 85, Firefox 79 or newer.</p>"}};
 </script>
@@ -486,6 +515,323 @@ function Codec(){
  off+=nx*ny*nz}}
  return{text,lzma,Dec,field}}
 const $=id=>document.getElementById(id),K=Codec();
+/* ---------- languages ----------
+   The page writes English; loc() turns what is on the screen into Portuguese or Spanish and keeps the English beside it.
+   One line per text: English | Portuguese (Brazil) | Spanish. In the rules $1 is copied and @1 is translated */
+const LANGS=["en","pt","es"],MISSING=new Set(),HOWTO={"pt": ["Sem nenhuma cor escolhida (toque de novo na cor ativa para desligá-la), a casa aparece com o <b>aspecto natural</b>: o sol daquele dia e hora em posição aproximada, com sombras, lâmpadas depois do anoitecer e superfícies molhadas. O sol não entra nas outras três colorações, para que as cores correspondam à escala.", "<b>O que foi medido.</b> Só dois sensores nos vãos do telhado e o registro do aquecedor solar servem para conferir estes números. Nenhuma temperatura de cômodo, piso ou parede foi medida, então leia esses valores como estimativas calculadas.<br><br><b>Temperatura.</b> O EnergyPlus, um programa padrão de simulação de edifícios, calcula hora a hora com as paredes, as camadas do telhado, as portas, a sombra, a chuva e o jardim da casa. Ele dá uma temperatura para cada parede, piso, teto e água do telhado, nas duas faces. A vista mistura valores vizinhos, para que as cores passem suavemente de uma superfície à outra. Móveis, plantas e arredores não são calculados: mostram o ar em volta deles.<br><br><b>Umidade do ar</b> é a do ar junto ao ponto. <b>Na superfície</b> trata da própria superfície: a partir de 70% de umidade junto a ela, começa a parecer úmida; a 100% forma-se água; depois disso, a cor mostra quanta água há sobre ela. No jardim, mostra o quanto a camada superior do solo está cheia de água. Chuva, orvalho e secagem estão incluídos.<br><br><b>Como as partes influenciam umas às outras.</b> Uma fórmula padrão para rajadas e ar quente que sobe define a maior parte do ar que entra em cada cômodo, e o vento 3D soma-se a ela. Essa quantidade só é conhecida com margem de cerca de duas vezes, para mais ou para menos. Esse ar muda a temperatura e a umidade. A água que se forma numa superfície a aquece um pouco, e a que seca a esfria. A chuva esfria telhados e paredes. O boiler aquece o vão do telhado de cima, e esse calor volta a agir sobre ele. Essas partes são calculadas em rodadas até concordarem.<br><br><b>Ar.</b> O vento em volta e dentro da casa foi calculado em 3D para oito direções e seis situações das portas. Com tudo aberto, a porta principal, do lado do corredor, também fica aberta, com a tela fechada. As portas externas marrons têm ripas de 20 mm com vãos de 10 mm, então cerca de 29% de uma porta fechada deixa o ar passar. A vista mistura as duas direções mais próximas e as ajusta à velocidade do vento. As células têm 33 cm, então use-a para ver padrões e velocidades aproximadas. As setas não incluem o ar quente que sobe, então, em horas sem vento, os cômodos reais ainda têm algum movimento lento.<br><br><b>Chuva.</b> Cada gota cai na velocidade típica para aquela intensidade de chuva e é levada pelo vento calculado.<br><br><b>Água quente.</b> O modelo dos painéis solares, da bomba e do boiler foi ajustado ao registro do controlador. Ele supõe que não há consumo de água quente, exceto em \"Casa em uso\": cerca de 150 litros por dia. O sensor de saída do controlador provavelmente marca 4 a 5 °C a mais, por isso o modelo mostra água mais fria ali. A posição do boiler no vão do telhado é uma estimativa.<br><br><b>Casa em uso.</b> Um dia hipotético: portas abertas de dia; à noite, portas ripadas e telas fechadas com o vidro aberto, menos aberto nas noites abaixo de 20 °C (30 cm aqui), mais banhos, cozinha e ar-condicionado. Pessoas, banhos e cozinha acrescentam cerca de 6 kg de vapor de água por dia. <b>O modelo não mostra os pisos úmidos vistos em manhãs úmidas.</b> O piso dos quartos muitas vezes chega perto de molhar, mas não forma água nesses casos. Uma razão possível é a troca de ar noturna pelas portas ripadas, que nunca foi medida: com menos ar fresco do que o suposto aqui, a respiração das pessoas num quarto fechado deixa o piso bem mais úmido.<br><br><b>Tudo fechado.</b> Vidros, portas ripadas e porta principal ficam fechados. As portas internas ficam abertas. O ar só entra por pequenas frestas, que são uma estimativa.<br><br><b>Dia médio.</b> Para qualquer data, a vista faz a média dos dias próximos em dois anos, hora a hora, cerca de 30 dias no total. Dois anos não são um registro climático longo, então uma semana atípica ainda aparece um pouco. A seta do vento é a direção mais frequente naquela hora, com a velocidade média. Médias escondem extremos: use os momentos reais acima para ver calor, temporais e pisos molhados.<br><br><b>Clima.</b> Vento e chuva vêm de um modelo meteorológico (Open-Meteo), porque não há estação próxima com registros abertos. Rajadas e pancadas locais podem ser bem diferentes. A temperatura combina esse modelo com uma estação meteorológica da região. De dia, o símbolo do tempo compara a luz do sol usada aqui com a de um céu sem nuvens. À noite, e com o sol baixo, usa a cobertura de nuvens do modelo."], "es": ["Sin ningún color elegido (toca de nuevo el color activo para apagarlo), la casa se ve con su <b>aspecto natural</b>: el sol de ese día y hora en una posición aproximada, con sus sombras, lámparas al anochecer y superficies mojadas. El sol no interviene en las otras tres coloraciones, para que los colores coincidan con la escala.", "<b>Qué se midió.</b> Solo dos sensores en los entretechos y el registro del calentador solar sirven para comprobar estos números. Nunca se midió la temperatura de un ambiente, piso o pared, así que toma esos valores como estimaciones calculadas.<br><br><b>Temperatura.</b> EnergyPlus, un programa estándar de simulación de edificios, calcula hora por hora con las paredes, las capas del techo, las puertas, la sombra, la lluvia y el jardín de la casa. Da una temperatura para cada pared, piso, cielo raso y faldón del techo, en ambas caras. La vista mezcla valores vecinos para que los colores pasen suavemente de una superficie a otra. Los muebles, las plantas y los alrededores no se calculan: muestran el aire que los rodea.<br><br><b>Humedad del aire</b> es la del aire junto al punto. <b>En superficie</b> se refiere a la superficie misma: desde un 70% de humedad junto a ella empieza a sentirse húmeda; al 100% se forma agua; a partir de ahí, el color muestra cuánta agua hay encima. En el jardín muestra qué tan llena de agua está la capa superior del suelo. Se incluyen la lluvia, el rocío nocturno y el secado.<br><br><b>Cómo se influyen las partes.</b> Una fórmula estándar para ráfagas y aire caliente que sube define la mayor parte del aire que entra en cada ambiente, y el viento 3D se suma a ella. Esa cantidad solo se conoce con un margen de aproximadamente el doble o la mitad. Ese aire cambia la temperatura y la humedad. El agua que se forma sobre una superficie la calienta un poco, y la que se seca la enfría. La lluvia enfría techos y paredes. El tanque de agua caliente calienta el entretecho superior, y ese calor vuelve a actuar sobre el tanque. Estas partes se calculan por turnos hasta que coinciden.<br><br><b>Aire.</b> El viento alrededor y dentro de la casa se calculó en 3D para ocho direcciones y seis estados de las puertas. Con todo abierto, la puerta principal, del lado del pasillo, también queda abierta, con su mosquitero cerrado. Las puertas exteriores marrones tienen listones de 20 mm con separaciones de 10 mm, así que cerca del 29% de una puerta cerrada deja pasar el aire. La vista mezcla las dos direcciones más cercanas y las ajusta a la velocidad del viento. Las celdas miden 33 cm, así que úsala para ver patrones y velocidades aproximadas. Las flechas no incluyen el aire caliente que sube, por lo que en horas sin viento los ambientes reales aún tienen algo de movimiento lento.<br><br><b>Lluvia.</b> Cada gota cae a la velocidad típica para esa intensidad de lluvia y es arrastrada por el viento calculado.<br><br><b>Agua caliente.</b> El modelo de los paneles solares, la bomba y el tanque se ajustó al registro del controlador. Supone que no se usa agua caliente, salvo en \"Casa en uso\": unos 150 litros al día. El sensor de salida del controlador probablemente marca de 4 a 5 °C de más, por eso el modelo muestra agua más fría allí. La ubicación del tanque en el entretecho es una estimación.<br><br><b>Casa en uso.</b> Un día supuesto: puertas abiertas de día; de noche, puertas de listones y mosquiteros cerrados con el vidrio abierto, menos abierto en noches por debajo de 20 °C (30 cm aquí), además de duchas, cocina y aire acondicionado. Las personas, las duchas y la cocina suman unos 6 kg de vapor de agua al día. <b>El modelo no muestra los pisos húmedos que se ven en las mañanas húmedas.</b> Los pisos de los dormitorios a menudo están cerca de mojarse, pero en esos casos no se forma agua. Una posible razón es el intercambio de aire nocturno por las puertas de listones, que nunca se midió: con menos aire fresco del supuesto aquí, la respiración de las personas en un cuarto cerrado humedece mucho más el piso.<br><br><b>Todo cerrado.</b> Los vidrios, las puertas de listones y la puerta principal están cerrados. Las puertas interiores quedan abiertas. El aire solo entra por pequeñas filtraciones, que son una estimación.<br><br><b>Día promedio.</b> Para cualquier fecha, la vista promedia los días cercanos de dos años, hora por hora, unos 30 días en total. Dos años no son un registro climático largo, así que una semana inusual todavía se nota un poco. La flecha del viento es la dirección más frecuente a esa hora, con la velocidad media. Los promedios ocultan los extremos: usa los momentos reales de arriba para ver calor, tormentas y pisos mojados.<br><br><b>Clima.</b> El viento y la lluvia vienen de un modelo meteorológico (Open-Meteo), porque no hay una estación cercana con registros abiertos. Las ráfagas y los chaparrones locales pueden variar mucho. La temperatura combina ese modelo con una estación meteorológica de la región. De día, el símbolo del tiempo compara la luz solar usada aquí con la de un cielo despejado. De noche, y con el sol bajo, usa la nubosidad del modelo."]},WORDS=new Map(`House simulation: air, rain, heat|Simulação da casa: ar, chuva e calor|Simulación de la casa: aire, lluvia y calor
+Loading the house…|Carregando a casa…|Cargando la casa…
+Back to the website|Voltar ao site|Volver al sitio
+Smaller text|Texto menor|Texto más pequeño
+Larger text|Texto maior|Texto más grande
+Reset the view|Voltar à vista inicial|Volver a la vista inicial
+Hide all panels|Esconder os painéis|Ocultar los paneles
+Hide all panels (~)|Esconder os painéis (~)|Ocultar los paneles (~)
+Show or hide all panels|Mostrar ou esconder os painéis|Mostrar u ocultar los paneles
+Full screen|Tela cheia|Pantalla completa
+Full screen (F)|Tela cheia (F)|Pantalla completa (F)
+Leave full screen (F)|Sair da tela cheia (F)|Salir de pantalla completa (F)
+Language: English|Idioma: português|Idioma: español
+Auto|Auto|Auto
+Light|Claro|Claro
+Dark|Escuro|Oscuro
+Colours: auto (follows the system)|Cores: automático (segue o sistema)|Colores: automático (según el sistema)
+Colours: light|Cores: claro|Colores: claro
+Colours: dark|Cores: escuro|Colores: oscuro
+Play|Iniciar|Iniciar
+Pause|Pausar|Pausar
+Hour of the day|Hora do dia|Hora del día
+Real moments|Momentos reais|Momentos reales
+Average day of the year|Dia médio do ano|Día promedio del año
+Average day|Dia médio|Día promedio
+Show the average day|Ver o dia médio|Ver el día promedio
+Day|Dia|Día
+Night|Noite|Noche
+Month|Mês|Mes
+Day of the year|Dia do ano|Día del año
+View|Vista|Vista
+Colours|Cores|Colores
+Doors|Portas|Puertas
+Show|Mostrar|Mostrar
+Press|Aperte|Presiona
+to hide all panels.|para esconder os painéis.|para ocultar los paneles.
+hides the air lines too.|esconde também as linhas de ar.|oculta también las líneas de aire.
+Try your own weather|Teste outro clima|Prueba otro clima
+Wind from|Direção do vento|Dirección del viento
+Wind speed|Velocidade do vento|Velocidad del viento
+Rain|Chuva|Lluvia
+Back to the weather of that day|Voltar ao clima daquele dia|Volver al clima de ese día
+Wind at the house|Vento na casa|Viento en la casa
+Rain on the open floors|Chuva nos pisos abertos|Lluvia en los pisos abiertos
+Hot water and solar panels|Água quente e painéis solares|Agua caliente y paneles solares
+Table for this hour|Tabela desta hora|Tabla de esta hora
+Where the wind usually comes from|De onde o vento costuma vir|De dónde suele venir el viento
+How this works|Como funciona|Cómo funciona
+3D view of the house with moving air and rain|Vista 3D da casa com ar e chuva em movimento|Vista 3D de la casa con aire y lluvia en movimiento
+Living room|Sala|Sala
+Kitchen|Cozinha|Cocina
+Hall|Corredor|Pasillo
+Entrance hall|Hall de entrada|Recibidor
+Bedroom|Quarto|Dormitorio
+Bedroom 1|Quarto 1|Dormitorio 1
+Bedroom 2|Quarto 2|Dormitorio 2
+Bedroom 3|Quarto 3|Dormitorio 3
+Bed 1|Quarto 1|Dorm. 1
+Bed 2|Quarto 2|Dorm. 2
+Bed 3|Quarto 3|Dorm. 3
+Upstairs bedroom|Quarto de cima|Dormitorio de arriba
+Upstairs lounge|Sala de cima|Sala de arriba
+Roof space|Vão do telhado|Entretecho
+Living|Sala|Sala
+Upstairs|Andar de cima|Planta alta
+Whole house|Casa inteira|Casa completa
+Ground floor|Térreo|Planta baja
+Roof spaces|Vão do telhado|Entretecho
+Temperature|Temperatura|Temperatura
+Humidity|Umidade do ar|Humedad del aire
+Dampness|Na superfície|En superficie
+Humidity of the air|Umidade do ar|Humedad del aire
+Dampness of surfaces|Umidade nas superfícies|Humedad en las superficies
+air outside|ar lá fora|aire exterior
+damp|úmido|húmedo
+dry|seco|seco
+wet|molhado|mojado
+very damp|muito úmido|muy húmedo
+slightly damp|levemente úmido|algo húmedo
+first drops|primeiras gotas|primeras gotas
+under the roof|sob o telhado|bajo el techo
+same as outside|igual ao exterior|igual que afuera
+Slats shut, glass open 30 cm|Ripas fechadas, vidro aberto 30 cm|Listones cerrados, vidrio abierto 30 cm
+Slats shut, glass open|Ripas fechadas, vidro aberto|Listones cerrados, vidrio abierto
+All open, nets only|Tudo aberto, só telas|Todo abierto, solo mosquiteros
+House in use|Casa em uso|Casa en uso
+All closed|Tudo fechado|Todo cerrado
+Air|Ar|Aire
+Trees|Árvores|Árboles
+Constellations|Constelações|Constelaciones
+Walk through the house|Caminhar pela casa|Recorrer la casa
+January|janeiro|enero
+February|fevereiro|febrero
+March|março|marzo
+April|abril|abril
+May|maio|mayo
+June|junho|junio
+July|julho|julio
+August|agosto|agosto
+September|setembro|septiembre
+October|outubro|octubre
+November|novembro|noviembre
+December|dezembro|diciembre
+Hottest day|Dia mais quente|Día más caluroso
+Strong breeze|Brisa forte|Brisa fuerte
+Heaviest rain|Chuva mais forte|Lluvia más intensa
+Windy rain|Chuva com vento|Lluvia con viento
+Dampest floors|Pisos mais úmidos|Pisos más húmedos
+Night wind from the back|Vento noturno dos fundos|Viento nocturno desde el fondo
+Coldest morning|Manhã mais fria|Mañana más fría
+light breeze|brisa leve|brisa suave
+wind from the front|vento da frente|viento del frente
+night storm|temporal à noite|tormenta nocturna
+before dawn|antes do amanhecer|antes del amanecer
+found by the model|encontrado pelo modelo|hallado por el modelo
+one of the strongest|um dos mais fortes|uno de los más fuertes
+Heavy rain|Chuva forte|Lluvia fuerte
+Light rain|Chuva fraca|Lluvia ligera
+Sunny|Sol|Soleado
+Partly cloudy|Parcialmente nublado|Parcialmente nublado
+Cloudy|Nublado|Nublado
+Clear|Céu limpo|Despejado
+Outside|Lá fora|Afuera
+humidity|de umidade|de humedad
+Almost no wind|Quase sem vento|Casi sin viento
+still air|ar parado|aire quieto
+almost still|quase parado|casi quieto
+upwards|para cima|hacia arriba
+downwards|para baixo|hacia abajo
+outside the wind calculation|fora da área calculada do vento|fuera del cálculo del viento
+the front|a frente|el frente
+the back|os fundos|el fondo
+the right side|o lado direito|el lado derecho
+the left side|o lado esquerdo|el lado izquierdo
+from the front|da frente|del frente
+from the back|dos fundos|del fondo
+from the right side|do lado direito|del lado derecho
+from the left side|do lado esquerdo|del lado izquierdo
+B|T|A
+R|D|D
+F|F|F
+L|E|I
+your own weather|clima escolhido por você|clima elegido por ti
+Furniture|Móvel|Mueble
+Plants|Plantas|Plantas
+Tree|Árvore|Árbol
+Outside part|Parte externa|Parte exterior
+Surroundings|Arredores|Alrededores
+Post or low wall|Pilar ou mureta|Pilar o muro bajo
+Door or window frame|Batente ou caixilho|Marco de puerta o ventana
+Inner door|Porta interna|Puerta interior
+air|ar|aire
+Wind|Vento|Viento
+wet soil|solo encharcado|suelo mojado
+moist soil|solo úmido|suelo húmedo
+dry soil|solo seco|suelo seco
+floor|piso|piso
+ceiling|teto|cielo raso
+wall|parede|pared
+front wall|parede da frente|pared del frente
+side wall|parede lateral|pared lateral
+back wall|parede dos fundos|pared del fondo
+inner wall|parede interna|pared interior
+end wall|parede do fundo do corredor|pared del extremo
+entrance wall|parede da entrada|pared de la entrada
+corridor wall|parede do corredor|pared del pasillo
+wall to the hall|parede para o corredor|pared hacia el pasillo
+bathroom walls|paredes do banheiro|paredes del baño
+right side|lado direito|lado derecho
+left side|lado esquerdo|lado izquierdo
+front side|lado da frente|lado del frente
+back side|lado dos fundos|lado del fondo
+right|direita|derecha
+left|esquerda|izquierda
+front side base|base do lado da frente|base del lado del frente
+back side base|base do lado dos fundos|base del lado del fondo
+right side base|base do lado direito|base del lado derecho
+left side base|base do lado esquerdo|base del lado izquierdo
+bedroom side|lado do quarto|lado del dormitorio
+suites side|lado das suítes|lado de las suites
+gable|oitão|hastial
+underside|face de baixo|cara inferior
+extension|prolongamento|prolongación
+Living roof space|Vão do telhado da sala|Entretecho de la sala
+Kitchen roof space|Vão do telhado da cozinha|Entretecho de la cocina
+Upper roof space|Vão do telhado de cima|Entretecho superior
+Living room roof|Telhado da sala|Techo de la sala
+Kitchen roof|Telhado da cozinha|Techo de la cocina
+Upper roof|Telhado de cima|Techo superior
+Living veranda roof|Telhado da varanda da sala|Techo de la veranda de la sala
+Bedrooms veranda roof|Telhado da varanda dos quartos|Techo de la veranda de los dormitorios
+Living room eave|Beiral da sala|Alero de la sala
+Kitchen eave|Beiral da cozinha|Alero de la cocina
+Service roof|Telhado da área de serviço|Techo del área de servicio
+Entrance roof|Telhado da entrada|Techo de la entrada
+Upper roof wing|Aba do telhado de cima|Ala del techo superior
+Upper roof eave|Beiral do telhado de cima|Alero del techo superior
+Upper roof edge|Borda do telhado de cima|Borde del techo superior
+Living veranda floor|Piso da varanda da sala|Piso de la veranda de la sala
+Living veranda floor base|Base do piso da varanda da sala|Base del piso de la veranda de la sala
+Bedrooms veranda floor|Piso da varanda dos quartos|Piso de la veranda de los dormitorios
+Bedrooms veranda floor base|Base do piso da varanda dos quartos|Base del piso de la veranda de los dormitorios
+Upstairs veranda floor|Piso da varanda de cima|Piso de la veranda de arriba
+Living room veranda|Varanda da sala|Veranda de la sala
+Bedrooms veranda|Varanda dos quartos|Veranda de los dormitorios
+Upstairs terrace|Terraço de cima|Terraza de arriba
+Garden|Jardim|Jardín
+Veranda|Varanda|Veranda
+Roof|Telhado|Techo
+Stairs|Escada|Escalera
+Corridor|Corredor|Pasillo
+Inside|Dentro de casa|Dentro de la casa
+by the stairs|perto da escada|junto a la escalera
+doors|portas|puertas
+window|janela|ventana
+window 1|janela 1|ventana 1
+window 2|janela 2|ventana 2
+side window|janela lateral|ventana lateral
+bath window|janela do banheiro|ventana del baño
+WC window|janela do lavabo|ventana del aseo
+slot 1|abertura 1|abertura 1
+slot 2|abertura 2|abertura 2
+slot 3|abertura 3|abertura 3
+Solar panels|Painéis solares|Paneles solares
+Hot water tank|Boiler|Tanque de agua caliente
+Tank, bottom|Boiler, embaixo|Tanque, abajo
+Water to the taps|Água nas torneiras|Agua en los grifos
+Pump: off|Bomba: desligada|Bomba: apagada
+This water is hot enough to scald.|Esta água está quente o bastante para queimar.|Esta agua está lo bastante caliente como para quemar.
+No rain at this hour. Move the Rain slider to test it.|Não chove nesta hora. Mova o controle Chuva para testar.|No llueve a esta hora. Mueve el control Lluvia para probar.
+Blue dots mark where drops land under or beside the roofs.|Os pontos azuis mostram onde as gotas caem, embaixo ou ao lado dos telhados.|Los puntos azules muestran dónde caen las gotas, debajo o al lado de los techos.
+of the floor|do piso|del piso
+Walls and trees turn the wind, so it can differ from the wind above the house.|Paredes e árvores desviam o vento, então ele pode ser diferente do vento acima da casa.|Las paredes y los árboles desvían el viento, así que puede ser distinto del viento sobre la casa.
+Moving air and rain follow your settings. Room temperatures and humidity still belong to the hour above.|O ar e a chuva seguem os seus ajustes. A temperatura e a umidade dos cômodos ainda são as da hora acima.|El aire y la lluvia siguen tus ajustes. La temperatura y la humedad de los ambientes siguen siendo las de la hora indicada arriba.
+Tap any point to read its values.|Toque em qualquer ponto para ver os valores.|Toca cualquier punto para ver sus valores.
+Move the mouse over any point to read its values.|Passe o mouse sobre qualquer ponto para ver os valores.|Pasa el mouse sobre cualquier punto para ver sus valores.
+Doors open.|Portas abertas.|Puertas abiertas.
+Cooking.|Cozinhando.|Cocinando.
+Showers.|Banhos.|Duchas.
+Night: corridor doors closed, slatted doors shut, glass open 30 cm.|Noite: portas do corredor e portas ripadas fechadas, vidro aberto 30 cm.|Noche: puertas del pasillo y de listones cerradas, vidrio abierto 30 cm.
+Night: corridor doors closed, slatted doors shut, glass open.|Noite: portas do corredor e portas ripadas fechadas, vidro aberto.|Noche: puertas del pasillo y de listones cerradas, vidrio abierto.
+This is an assumed day.|Este é um dia hipotético.|Este es un día supuesto.
+The bedrooms are cooled to 24 °C on nights when they are above 30 °C at 21:00.|Os quartos são resfriados a 24 °C nas noites em que passam de 30 °C às 21:00.|Los dormitorios se enfrían a 24 °C en las noches en que superan los 30 °C a las 21:00.
+The lower bedroom floors stay free of water.|Os pisos dos quartos do térreo ficam sem água.|Los pisos de los dormitorios de abajo quedan sin agua.
+The air conditioning stays off.|O ar-condicionado fica desligado.|El aire acondicionado queda apagado.
+Room|Cômodo|Ambiente
+vs outside|vs. fora|vs. afuera
+At the floor|No piso|En el piso
+From|De|Desde
+Day, 10 to 17h|Dia, 10 às 17h|Día, 10 a 17 h
+Night, 21 to 7h|Noite, 21 às 7h|Noche, 21 a 7 h
+Mean speed|Velocidade média|Velocidad media
+Share of hours in the weather model, in open air 10 m up.|Porcentagem das horas no modelo meteorológico, ao ar livre, a 10 m de altura.|Porcentaje de horas en el modelo meteorológico, al aire libre, a 10 m de altura.
+Trees and houses turn and slow the wind near the ground.|Árvores e casas desviam e freiam o vento perto do chão.|Los árboles y las casas desvían y frenan el viento cerca del suelo.
+The compass turns with the view.|A bússola gira com a vista.|La brújula gira con la vista.
+Its dark arrow shows where the wind blows now.|A seta escura mostra para onde o vento sopra agora.|La flecha oscura muestra hacia dónde sopla el viento ahora.
+The light blue shape shows how often the wind comes from each side at that hour of the day.|A forma azul-clara mostra com que frequência o vento vem de cada lado nessa hora do dia.|La forma celeste muestra con qué frecuencia el viento viene de cada lado a esa hora del día.
+Back to outside view|Voltar à vista externa|Volver a la vista exterior
+Walk: W A S D or arrows. Space: jump. Shift: faster. Drag to look, or click to hold the mouse.|Andar: W A S D ou setas. Espaço: pular. Shift: mais rápido. Arraste para olhar ou clique para prender o mouse.|Caminar: W A S D o flechas. Espacio: saltar. Shift: más rápido. Arrastra para mirar o haz clic para fijar el mouse.
+Left circle: walk. Drag the picture: look around.|Círculo à esquerda: andar. Arraste a imagem: olhar em volta.|Círculo izquierdo: caminar. Arrastra la imagen: mirar alrededor.
+Jump|Pular|Saltar
+Move|Andar|Caminar
+The 3D picture stopped.|A imagem 3D parou.|La imagen 3D se detuvo.
+Reload|Recarregar|Recargar
+Could not start the 3D view|Não foi possível iniciar a vista 3D|No se pudo iniciar la vista 3D
+This device cannot show 3D|Este aparelho não consegue mostrar 3D|Este dispositivo no puede mostrar 3D
+It needs WebGL 2: Safari 15, Chrome 85, Firefox 79 or newer.|É preciso WebGL 2: Safari 15, Chrome 85, Firefox 79 ou mais novo.|Se necesita WebGL 2: Safari 15, Chrome 85, Firefox 79 o más nuevo.
+Southern Cross|Cruzeiro do Sul|Cruz del Sur
+Centaurus|Centauro|Centauro
+Scorpius|Escorpião|Escorpio
+Sagittarius|Sagitário|Sagitario
+Orion|Órion|Orión
+Canis Major|Cão Maior|Can Mayor
+Taurus|Touro|Tauro
+Gemini|Gêmeos|Géminis
+Leo|Leão|Leo
+Virgo|Virgem|Virgo
+Carina|Carina|Carina
+`.trim().split("\n").map(l=>{const q=l.split("|");return[q[0],q]})),RULES=[
+ [/^(\d+) ([A-Z][a-z]+)$/,"$1 de @2","$1 de @2"],
+ [/^(?:from )?between (the [a-z ]+) and (the [a-z ]+)$/,"entre @1 e @2","entre @1 y @2"],
+ [/^([\d.]+ m\/s) (.+)$/,"$1 @2","$1 @2"],
+ [/^(\d+:00): (.+)$/,"$1: @2","$1: @2"],
+ [/^At (\d+:00) it is usually (\S+) to (\S+) °C outside\.$/,"Às $1, costuma fazer de $2 a $3 °C lá fora.","A las $1 suele haber entre $2 y $3 °C afuera."],
+ [/^It rains on (\d+)% of the days, (\S+) mm a day on average, so no rain is shown here\.$/,"Chove em $1% dos dias, $2 mm por dia em média, por isso a chuva não aparece aqui.","Llueve el $1% de los días, $2 mm al día en promedio, por eso aquí no se muestra lluvia."],
+ [/^Water forms on a lower bedroom floor on (\d+)% of the days\.$/,"Forma-se água no piso de algum quarto do térreo em $1% dos dias.","Se forma agua en el piso de algún dormitorio de abajo el $1% de los días."],
+ [/^The air conditioning runs on (\d+)% of the nights\.$/,"O ar-condicionado funciona em $1% das noites.","El aire acondicionado funciona el $1% de las noches."],
+ [/^Air conditioning on in (.+), doors shut there\.$/,"Ar-condicionado ligado: @1 (portas fechadas).","Aire acondicionado encendido: @1 (puertas cerradas)."],
+ [/^Direction: (\d) of (\d) other weather models agree\.$/,"Direção: $1 de $2 outros modelos meteorológicos concordam.","Dirección: $1 de $2 otros modelos meteorológicos coinciden."],
+ [/^air (\d+)× faster$/,"ar $1× mais rápido","aire $1× más rápido"],
+ [/^air ([\d.]+ °C)$/,"ar $1","aire $1"],
+ [/^([\d.]+)° warmer$/,"$1° mais quente","$1° más cálido"],[/^([\d.]+)° cooler$/,"$1° mais frio","$1° más fresco"],
+ [/^(\d+) pts higher$/,"$1 pontos acima","$1 puntos más"],[/^(\d+) pts lower$/,"$1 pontos abaixo","$1 puntos menos"],
+ [/^(\d+)% of the water it can hold$/,"$1% da água que pode reter","$1% del agua que puede retener"],
+ [/^(\d+) g water per m²$/,"$1 g de água por m²","$1 g de agua por m²"],
+ [/^(\d+)% at the surface$/,"$1% na superfície","$1% en la superficie"],
+ [/^Pump: running (\d+) min in this hour$/,"Bomba: ligada $1 min nesta hora","Bomba: encendida $1 min en esta hora"],
+ [/^(.+) \(outside\)$/,"@1 (lado de fora)","@1 (lado exterior)"],
+ [/^(.+): almost still$/,"@1: quase parado","@1: casi quieto"],
+ [/^(.+):$/,"@1:","@1:"],
+ [/^Wind from (.+)$/,"Vento: @1","Viento: @1"],
+ [/^(.+) and (.+)$/,"@1 e @2","@1 y @2"]];
+let LI=0,TRC=new Map();
+function say(t){if(!/[A-Za-z]/.test(t.replace(/°C|m\/s|mm\/h|km\/h|pts|A[−+]|EN|PT|ES|Shift/g,"")))return t;
+ const up=s=>s.charAt(0).toUpperCase()+s.slice(1),down=s=>s.charAt(0).toLowerCase()+s.slice(1),big=t.charAt(0)!==t.charAt(0).toLowerCase();
+ let q=WORDS.get(t);if(q)return big?up(q[LI]):q[LI];q=WORDS.get(big?down(t):up(t));if(q)return big?up(q[LI]):down(q[LI]);
+ const all=(p,glue)=>{const o=p.map(say);return o.includes(null)?null:o.join(glue)};let p=t.split(/\. (?=[A-Z])/);if(p.length>1){const o=all(p.map((s,i)=>i<p.length-1?s+".":s)," ");if(o)return o}
+ for(const r of RULES){const m=r[0].exec(t);if(!m)continue;let bad=false;const o=r[LI].replace(/([$@])(\d)/g,(_,k,n)=>{const v=k==="$"?m[n]:say(m[n]);if(v===null)bad=true;return v});if(!bad)return big?up(o):o}
+ p=t.split(", ");return p.length>1?all(p,", "):null}
+function TR(s){if(!LI||!s)return s;let o=TRC.get(s);if(o!==undefined)return o;const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s),t=m[2].replace(/\s+/g," ");let r=t?say(t):"";if(r===null){MISSING.add(t);r=t}o=m[1]+r.replace(/(\d)\.(\d)/g,"$1,$2")+m[3];if(TRC.size>4000)TRC.clear();TRC.set(s,o);return o}
+function loc(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const t=n.parentNode.tagName;if(t==="SCRIPT"||t==="STYLE"||n.parentNode.closest("#how p"))continue;if(n._o===undefined||n.data!==n._o)n._e=n.data;const o=TR(n._e);if(n.data!==o)n.data=o;n._o=o}
+ for(const e of[root,...root.querySelectorAll("[aria-label],[title]")])for(const a of["aria-label","title"]){const v=e.getAttribute&&e.getAttribute(a);if(!v)continue;const k=e._a||(e._a={}),c=k[a];if(!c||c[1]!==v)k[a]=[v,v];const o=TR(k[a][0]);if(o!==v)e.setAttribute(a,o);k[a][1]=o}}
+function language(l){LI=Math.max(0,LANGS.indexOf(l));LOOK.lang=LANGS[LI];TRC.clear();document.documentElement.lang=["en","pt-BR","es"][LI];document.title=TR("House simulation: air, rain, heat");const h=$("how"),p=h.querySelectorAll("p");if(!h._e)h._e=[...p].map(e=>e.innerHTML);p.forEach((e,i)=>e.innerHTML=LI?HOWTO[LOOK.lang][i]:h._e[i]);loc(document.body)}
+
 let PK,BIN;{const e=$("data"),t=e.textContent,i=t.indexOf("\n"),h=JSON.parse(t.slice(0,i));PK=h.s;BIN=K.text(t,i+1,h.n);e.remove()}
 const part=n=>{const[at,len,size,lc,lp,pb]=PK[n];return K.lzma(BIN.subarray(at,at+len),size,lc,lp,pb)};
 const D=JSON.parse(new TextDecoder().decode(part("json")));
@@ -526,11 +872,11 @@ function skyIcon(q){const cl=(x,y,k,f)=>`<path transform="translate(${x} ${y}) s
  if(q.c===2&&!(q.r>0))s+=cl(20,8,.85,q.up?"#e9edf0":"#6d7a92");if(q.c)s+=cl(q.c===2?9:14,q.r>0?11:19,q.c===2?1.12:1,q.up?"#fff":"#a9b4c8");
  if(q.r>0){let a="";const n=q.r>10?4:q.r>=2.5?3:2;for(let i=0;i<n;i++){const X=30-(n-1)*4+i*8;a+=`M${X} 38l-3 9`}s+=`<path d="${a}" stroke="${q.up?"#257de0":"#7ab8ff"}" stroke-width="3" stroke-linecap="round"/>`}
  return`<svg width="52" height="52" viewBox="0 0 56 56" role="img" aria-label="${q.name}, ${q.up?"day":"night"}">${s}</svg>`}
-function skyBox(){const w=wx(),q=skyState(),u=D.usual[S.h],sw=m=>S.mode===m?`<i style="background:${css(colour(m,w[m]))}"></i>`:"";$("sky").hidden=false;$("wi").innerHTML=skyIcon(q)+`${q.name}<span>${q.up?"Day":"Night"}</span>`;
- $("ow").innerHTML=`<h3>Outside</h3><b>${w.T.toFixed(1)} °C${sw("T")}</b><b>${Math.round(w.RH)}%${sw("RH")}</b><h3 style="font-weight:400">humidity</h3>`;
+function skyBox(){const w=wx(),q=skyState(),u=D.usual[S.h],sw=m=>S.mode===m?`<i style="background:${css(colour(m,w[m]))}"></i>`:"";$("sky").hidden=false;$("wi").innerHTML=skyIcon(q);$("wi").title=q.name;
+ $("ow").innerHTML=`<b>${w.T.toFixed(1)} °C${sw("T")}</b><span>outside, ${Math.round(w.RH)}%<em> humidity</em>${sw("RH")}</span>`;
  const mx=Math.max(...u.c);let p="";u.c.forEach((c,i)=>{const R=33*c/mx,a=(i*22.5-10)*Math.PI/180,b=(i*22.5+10)*Math.PI/180;if(R>1)p+=`M0 0L${(R*Math.sin(a)).toFixed(1)} ${(-R*Math.cos(a)).toFixed(1)}A${R.toFixed(1)} ${R.toFixed(1)} 0 0 1 ${(R*Math.sin(b)).toFixed(1)} ${(-R*Math.cos(b)).toFixed(1)}z`});
  $("comp").innerHTML=`<circle r="34" style="fill:var(--panel);stroke:var(--track)" stroke-width="1.5"/><g id="cg"><path d="${p}" fill="#bcd9f8"/><g transform="rotate(${w.dir})" opacity="${w.spd<.2?.25:1}"><path d="M-3.500-29H3.500V8H11L0 30-11 8H-3.500z" fill="#1c63b8" stroke="#fff" stroke-width="1.5"/></g></g>`+["B","R","F","L"].map((c,i)=>`<text data-b="${i*90}"${i===2?' class="n"':""}>${c}</text>`).join("");$("comp").setAttribute("aria-label",`Wind from ${comp(w.dir)}`);turn=null;
- $("ct").innerHTML=(w.spd<.2?"<b>Almost no wind</b>":`<b>${w.spd.toFixed(1)} m/s</b><br>${from(w.dir)}`)+`<span>Usual at ${S.h}:00: ${comp(u.d)}</span>`}
+ $("ct").innerHTML=(w.spd<.2?"<b>Almost no wind</b>":`<b>${w.spd.toFixed(1)} m/s</b><span>${from(w.dir)}</span>`)}
 let turn=null;function compass(){const n=cam.a*180/Math.PI-180;if(turn!==null&&Math.abs(n-turn)<.3)return;turn=n;const g=$("cg");if(!g)return;g.setAttribute("transform",`rotate(${n.toFixed(1)})`);for(const e of $("comp").querySelectorAll("text")){const a=(n+ +e.dataset.b)*Math.PI/180;e.setAttribute("x",(42.500*Math.sin(a)).toFixed(1));e.setAttribute("y",(-42.500*Math.cos(a)).toFixed(1))}}
 const diff=(m,v)=>{const o=OUT(m);if(o==null||v==null)return"";const d=v-o,a=m==="T"?Math.abs(d).toFixed(1):Math.abs(Math.round(v)-Math.round(o));if(+a===0)return"same as outside";if(small)return(d>0?"+":"−")+a+(m==="T"?"°":" pts");return m==="T"?`${a}° ${d>0?"warmer":"cooler"}`:`${a} pts ${d>0?"higher":"lower"}`};
 const blend=a=>a[S.h]+(a[(S.h+1)%24]-a[S.h])*S.f,clock=()=>`${S.h}:${String(Math.floor(S.f*6+.001)*10).padStart(2,"0")}`;
@@ -568,7 +914,7 @@ let hover=null,due=false;function card(){const e=$("pick");due=false;if(!hover){
  const T=at(H_,0),R=at(H_,1),W=at(H_,2),rh=airOf(id,1),ta=airOf(id,0),sw=(m,v)=>S.mode===m?`<i style="background:${css(ramp(SC[m][0],norm(m,v)))}"></i>`:"";let a=0,b=0,c=0,far=false;for(const k of[.45,.8]){const P=H_.p.map((v,i)=>v+H_.n[i]*k);if(P[0]<BX[0]||P[1]<BX[1]||P[0]>BX[3]||P[1]>BX[4]){far=true;break}if(!isSolid(...P)){samp(...P);a=V[0];b=V[1];c=V[2];break}}
  const v=Math.hypot(a,b,c),dir=(360-Math.atan2(b,a)*57.2958+180+360)%360,flat=Math.hypot(a,b),wind=far?"outside the wind calculation":v<.05?"still air":`${v.toFixed(v<1?2:1)} m/s ${flat>.6*v?from(dir)+``:c>0?"upwards":"downwards"}`;
  e.innerHTML=`<b class="h">${n}</b><table><tr><td>Temperature</td><td>${sw("T",T)}<b>${T.toFixed(1)} °C</b>${air?" <span>air</span>":Math.abs(T-ta)>=.2?` <span>air ${ta.toFixed(1)} °C</span>`:""}</td></tr><tr><td>Humidity</td><td>${sw("RH",rh)}<b>${Math.round(rh)}%</b></td></tr><tr><td>Dampness</td><td>${sw("F",SOIL[s]?W/15000:damp(R,W))}<b>${SOIL[s]?(W>1e4?"wet soil":W>5e3?"moist soil":"dry soil"):word(R,W)}</b> <span>${SOIL[s]?Math.round(W/150)+"% of the water it can hold":W>=.5?Math.round(W)+" g water per m²":Math.round(R)+"% at the surface"}</span></td></tr><tr><td>Wind</td><td><b>${wind}</b></td></tr></table>`;
- e.hidden=false;const S_=$("stage"),x=hover[0]+16+e.offsetWidth>S_.clientWidth?hover[0]-16-e.offsetWidth:hover[0]+16,y=Math.min(Math.max(6,hover[1]+14),S_.clientHeight-e.offsetHeight-6);e.style.transform=`translate(${Math.max(4,x)}px,${y}px)`}
+ loc(e);e.hidden=false;const S_=$("stage"),x=hover[0]+16+e.offsetWidth>S_.clientWidth?hover[0]-16-e.offsetWidth:hover[0]+16,y=Math.min(Math.max(6,hover[1]+14),S_.clientHeight-e.offsetHeight-6);e.style.transform=`translate(${Math.max(4,x)}px,${y}px)`}
 /* ---------- wind fields ---------- */
 const C=D.core,Q=D.outer;let field={},solid={},cur=null;const DQ=new Float32Array(256);for(let i=0;i<256;i++){const s=i-128;DQ[i]=Math.sign(s)*(s/127)*(s/127)*2.2}
 const nCore=C.n[0]*C.n[1]*C.n[2],nOut=Q.n[0]*Q.n[1]*Q.n[2];
@@ -631,7 +977,7 @@ function rainReach(){const w=wx(),out=[],pts=[];if(w.rain<=0){wetPts=new Float32
 /* ---------- drawing ----------
    The house, garden and sky are drawn once into an off-screen picture (with sun shadows and smooth edges) and drawn again only when the camera,
    the time, the weather or a button changes. Each frame copies that picture and adds only what moves: air, rain, splashes and the sea */
-const cv=$("c"),gl=cv.getContext("webgl2",{antialias:false,alpha:false,powerPreference:"high-performance"});if(!gl)$("txt").innerHTML="<h1>This device cannot show 3D</h1><p>It needs WebGL 2: Safari 15, Chrome 85, Firefox 79 or newer.</p>";
+const cv=$("c"),gl=cv.getContext("webgl2",{antialias:false,alpha:false,powerPreference:"high-performance"});if(!gl)$("txt").innerHTML="<h1>This device cannot show 3D</h1><p>It needs WebGL 2: Safari 15, Chrome 85, Firefox 79 or newer.</p>",language(LOOK.lang);
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
 const prog=(v,f)=>{const p=gl.createProgram(),head="#version 300 es\nprecision highp float;precision highp int;\n";gl.attachShader(p,sh(gl.VERTEX_SHADER,head+v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,head+f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};for(let i=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS)-1;i>=0;i--){const n=gl.getActiveUniform(p,i).name.replace("[0]","");u[n]=gl.getUniformLocation(p,n)}return{p,u}};
 const VAL="float val(float a,float b,float t){if(a>254.5)a=b;if(b>254.5)b=a;return a>254.5?-1.:mix(a,b,t)/254.;}\n";
@@ -762,7 +1108,7 @@ function skyInit(){const at={},data=[],K={O:0,B:0,A:1,F:2,G:3,K:4,M:5};
  for(let i=0;i<1800;i++){let v;if(i%2){const l=rnd_()*2*Math.PI,b=(rnd_()+rnd_()+rnd_()-1.5)*.32,c=Math.cos(b);v=gx.map((q,k)=>c*Math.cos(l)*q+c*Math.sin(l)*gy[k]+Math.sin(b)*gz[k])}else{const z=rnd_()*2-1,a=rnd_()*2*Math.PI,c=Math.sqrt(1-z*z);v=[c*Math.cos(a),c*Math.sin(a),z]}data.push(...v,4.3+1.7*Math.sqrt(rnd_()),Math.floor(rnd_()*5))}
  const vao=(arr,parts,stride)=>{const va=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);let off=0;parts.forEach((n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,stride*4,off*4);off+=n});gl.bindVertexArray(null);return va};
  const lines=[],names=[];for(const[name,...chains]of SKYSET.lines){const seen=new Set();for(const c of chains){const ids=c.split(" ");ids.forEach(i=>seen.add(i));for(let i=1;i<ids.length;i++)lines.push(...at[ids[i-1]],...at[ids[i]])}const m=[0,0,0];for(const i of seen)for(let k=0;k<3;k++)m[k]+=at[i][k];names.push({name,at:unit(m)})}
- const cn=document.createElement("canvas");cn.width=256;cn.height=32*names.length;const c=cn.getContext("2d");c.font="600 21px system-ui,sans-serif";c.textAlign="center";c.textBaseline="middle";c.shadowColor="rgba(0,0,0,.9)";c.shadowBlur=4;c.fillStyle="#b9cbf0";names.forEach((n,i)=>c.fillText(n.name,128,32*i+16));
+ const cn=document.createElement("canvas");cn.width=256;cn.height=32*names.length;const c=cn.getContext("2d");c.font="600 21px system-ui,sans-serif";c.textAlign="center";c.textBaseline="middle";c.shadowColor="rgba(0,0,0,.9)";c.shadowBlur=4;c.fillStyle="#b9cbf0";names.forEach((n,i)=>c.fillText(TR(n.name),128,32*i+16));
  const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cn);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
  for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.activeTexture(gl.TEXTURE0);
  /* the Milky Way is worked out once, as a small picture: along the band (all round) by across it */
@@ -893,20 +1239,20 @@ const IX=k=>D.skin.key.indexOf(k),FL={LIV:2*IX("LIV FLOOR"),KIT:2*IX("KIT FLOOR"
 const HOT=[["Solar panels",[13.9,13.7,7],2*N0+1],["Hot water tank",[11.6,14.6,6.7],2*N0+3]],OUTS=[["Living veranda roof",[2.6,4.5,2.9],2*IX("VERANDA ROOF LIVING TOP")+1],["Kitchen roof",[11.8,4.6,4.2],2*IX("ATK ROOF")+1],["Bedrooms veranda roof",[5.2,15.2,2.9],2*IX("VERANDA ROOF SUITES TOP")+1],["Upstairs veranda floor",[8.3,13.7,3.1],2*IX("S2 TERRACE")+1],["Upper roof, front side",[10.6,13.7,7.2],2*IX("ATU ROOF FRONT")+1],...HOT];
 const LB={};function lab(id,cls){if(!LB[id]){const e=document.createElement("div");e.className="lb "+(cls||"");$("labels").appendChild(e);LB[id]=e}return LB[id]}
 const fmt=(m,v)=>v==null||v!==v?"":m==="T"||m==="N"?v.toFixed(1)+" °C":Math.round(v)+"%";
-function labels(){const st=$("stage").getBoundingClientRect(),cards=["now","sky","leg"].map(i=>$(i).getBoundingClientRect()),on=new Set(INVIEW[S.view]);for(const z in NAMES){const e=lab(z);if(!on.has(z)){e.style.display="none";continue}const p=px(D.at[z]),v=val(z,S.mode);e.style.display="";e.style.left=p[0]+"px";e.style.top=p[1]+"px";const F_=S.mode==="F",df=F_?(z[0]==="A"?"under the roof":"floor"):S.mode==="N"?"":diff(S.mode,v),t=`${NAMES[z]}<b>${F_?word(sval(FL[z],1),sval(FL[z],2)):fmt(S.mode,v)}</b>${df?`<small>${df}</small>`:""}`;if(e._t!==t){e.innerHTML=e._t=t;e._w=0}}
- const spots=S.view==="whole"&&SK()?OUTS:HOT.filter(()=>S.view==="roof"||S.view==="whole");for(const[n]of[...OUTS,...HOT])if(!spots.some(s=>s[0]===n))lab("o_"+n).style.display="none";for(const[n,p,id]of spots){const e=lab("o_"+n),q=px(p),t=`${n}<b>${S.mode==="F"&&id>>1<N0?word(sval(id,1),sval(id,2)):sval(id,0).toFixed(0)+" °C"}</b>`;e.style.display="";e.style.left=q[0]+"px";e.style.top=q[1]+"px";if(e._t!==t){e.innerHTML=e._t=t;e._w=0}}
+function labels(){const st=$("stage").getBoundingClientRect(),cards=["now","sky","leg"].map(i=>$(i).getBoundingClientRect()),on=new Set(INVIEW[S.view]);for(const z in NAMES){const e=lab(z);if(!on.has(z)){e.style.display="none";continue}const p=px(D.at[z]),v=val(z,S.mode);e.style.display="";e.style.left=p[0]+"px";e.style.top=p[1]+"px";const F_=S.mode==="F",df=F_?(z[0]==="A"?"under the roof":"floor"):S.mode==="N"?"":diff(S.mode,v),t=`${NAMES[z]}<b>${F_?word(sval(FL[z],1),sval(FL[z],2)):fmt(S.mode,v)}</b>${df?`<small>${df}</small>`:""}`;if(e._t!==t){e.innerHTML=e._t=t;loc(e);e._w=0}}
+ const spots=S.view==="whole"&&SK()?OUTS:HOT.filter(()=>S.view==="roof"||S.view==="whole");for(const[n]of[...OUTS,...HOT])if(!spots.some(s=>s[0]===n))lab("o_"+n).style.display="none";for(const[n,p,id]of spots){const e=lab("o_"+n),q=px(p),t=`${n}<b>${S.mode==="F"&&id>>1<N0?word(sval(id,1),sval(id,2)):sval(id,0).toFixed(0)+" °C"}</b>`;e.style.display="";e.style.left=q[0]+"px";e.style.top=q[1]+"px";if(e._t!==t){e.innerHTML=e._t=t;loc(e);e._w=0}}
  const vis=[...INVIEW[S.view].map(z=>lab(z)),...spots.map(s=>lab("o_"+s[0]))].filter(e=>e.style.display!=="none").map(e=>{if(!e._w){e._w=e.offsetWidth;e._h=e.offsetHeight}return{e,x:parseFloat(e.style.left),y:parseFloat(e.style.top),w:e._w/2+2,h:e._h/2+2}});
  for(let k=0;k<12;k++){let hit=0;for(let i=0;i<vis.length;i++)for(let j=i+1;j<vis.length;j++){const a=vis[i],b=vis[j],ox=a.w+b.w-Math.abs(a.x-b.x),oy=a.h+b.h-Math.abs(a.y-b.y);if(ox<=0||oy<=0)continue;hit=1;if(ox<oy){const s=(a.x<b.x?-1:1)*ox/2;a.x+=s;b.x-=s}else{const s=(a.y<b.y?-1:1)*oy/2;a.y+=s;b.y-=s}}if(!hit)break}
  for(const q of vis){q.e.style.left=q.x.toFixed(1)+"px";q.e.style.top=q.y.toFixed(1)+"px";q.e._x=q.x+st.left;q.e._y=q.y+st.top}
  for(const[n]of spots){const e=lab("o_"+n),b={left:e._x-e._w/2,right:e._x+e._w/2,top:e._y-e._h/2,bottom:e._y+e._h/2};if(cards.some(c=>c.width&&b.right>c.left&&b.left<c.right&&b.bottom>c.top+4&&b.top<c.bottom-4))e.style.display="none"}compass()}
-function text(){const w=wx(),d=day(),o=S.own,m=d.meas;let s=`<h1>${d.name}</h1><p>${S.p<0?d.date:d.date.split(" ")[1]}, ${clock()}${o?", your own weather":""}</p>${S.air&&fast()>=1.5?`<p>Air shown ${Math.round(fast())}× faster</p>`:""}`;let sens="";
- const g=m.G[S.h],a=m.A[S.h],f=v=>v.toFixed(1);if(!S.doors&&S.p>=0){const q=d.sim[0].T,r=[];if(g!=null)r.push(["living",f(g),f(q.ATL[S.h])]);if(a!=null)r.push(["kitchen",f(a),f(q.ATK[S.h])]);if(r.length){sens=`Roof sensors: ${r.map(x=>`${x[0]} ${x[1]} °C (model ${x[2]})`).join(", ")}`;s+=`<p class="sens">${sens}</p>`}}$("txt").innerHTML=s;skyBox();room();{const[a,b]=dayMon(S.n),av=S.p<0;$("ad").value=a;$("am").value=b;$("an").value=S.n;for(let i=28;i<31;i++)$("ad").options[i].hidden=i>=ML[b];let x="Pick a date to see its average weather and what the house does on such a day.";if(av){const w=d.near,q=sim(),y=q.wet,k=Math.max(...y),r=q.acs?Math.max(...Object.values(q.acs).map(v=>Math.max(...v))):0;x=`At ${S.h}:00 it is usually ${w.lo[S.h]} to ${w.hi[S.h]} °C outside. It rains on ${w.wetd}% of the days, ${w.mm} mm a day on average, so no rain is shown here. ${k?`Water forms on a lower bedroom floor on ${k}% of the days.`:"The lower bedroom floors stay free of water."}${q.acs?(r>=.005?` The air conditioning runs on ${Math.round(100*r)}% of the nights.`:" The air conditioning stays off."):""}`}$("avt").textContent=x}{const e=$("inuse"),u=D.use;e.hidden=S.doors!==3;if(!e.hidden){const h=S.h,q=sim().ac,on=Object.keys(q).filter(z=>q[z][h]).map(z=>NAMES[z].toLowerCase());e.innerHTML=`<b>${h}:00: ${u.what[h].replace("{}",sim().cool[h]?"open 30 cm":"open")}</b> ${on.length?`Air conditioning on in ${on.join(" and ")}, doors shut there.`:""}<br>${u.about}`}}
+function text(){const w=wx(),d=day(),o=S.own,m=d.meas;let s=`<h1>${d.name}</h1><p>${S.p<0?d.date:d.date.split(" ")[1]}, ${clock()}${o?", your own weather":""}${S.air&&fast()>=1.5?`<span>air ${Math.round(fast())}× faster</span>`:""}</p>`;let sens="";
+ const g=m.G[S.h],a=m.A[S.h],f=v=>v.toFixed(1);if(!S.doors&&S.p>=0){const q=d.sim[0].T,r=[];if(g!=null)r.push(["living",f(g),f(q.ATL[S.h])]);if(a!=null)r.push(["kitchen",f(a),f(q.ATK[S.h])]);if(r.length){sens=`Roof sensors: ${r.map(x=>`${x[0]} ${x[1]} °C (model ${x[2]})`).join(", ")}`;s+=`<p class="sens">${sens}</p>`}}$("txt").innerHTML=s;skyBox();loc($("top"));room();{const[a,b]=dayMon(S.n),av=S.p<0;$("ad").value=a;$("am").value=b;$("an").value=S.n;for(let i=28;i<31;i++)$("ad").options[i].hidden=i>=ML[b];let x="";if(av){const w=d.near,q=sim(),y=q.wet,k=Math.max(...y),r=q.acs?Math.max(...Object.values(q.acs).map(v=>Math.max(...v))):0;x=`At ${S.h}:00 it is usually ${w.lo[S.h]} to ${w.hi[S.h]} °C outside. It rains on ${w.wetd}% of the days, ${w.mm} mm a day on average, so no rain is shown here. ${k?`Water forms on a lower bedroom floor on ${k}% of the days.`:"The lower bedroom floors stay free of water."}${q.acs?(r>=.005?` The air conditioning runs on ${Math.round(100*r)}% of the nights.`:" The air conditioning stays off."):""}`}$("avt").textContent=x}{const e=$("inuse"),u=D.use;e.hidden=S.doors!==3;if(!e.hidden){const h=S.h,q=sim().ac,on=Object.keys(q).filter(z=>q[z][h]).map(z=>NAMES[z].toLowerCase());e.innerHTML=`<b>${h}:00: ${u.what[h].replace("{}",sim().cool[h]?"open 30 cm":"open")}</b> ${on.length?`Air conditioning on in ${on.join(" and ")}, doors shut there.`:""}<br>${u.about}`}}
  $("hour").value=(S.h+S.f).toFixed(1);$("hv").textContent=clock();$("dir").value=w.dir;$("dv").textContent=`${from(w.dir).slice(5)}, ${Math.round(w.dir)}°`;$("spd").value=w.spd;$("sv").textContent=`${w.spd.toFixed(1)} m/s (${Math.round(w.spd*3.6)} km/h)`;$("rain").value=w.rain;$("rv").textContent=`${w.rain.toFixed(1)} mm/h`;$("back").disabled=!o;
  $("own").textContent=o?"Moving air and rain follow your settings. Room temperatures and humidity still belong to the hour above.":S.h===d.h&&d.wm?d.wm:"";
  const c=SC[S.mode],ov=OUT(S.mode);$("leg").hidden=!SK();$("leg").innerHTML=!SK()?"":`${ov==null?"":"<em>air outside</em>"}${c[4]}<i style="background:linear-gradient(90deg,${c[0].map(css).join()})">${ov==null?"":`<s style="left:${(100*norm(S.mode,ov)).toFixed(1)}%"></s>`}</i><div>${S.mode==="F"?"<span>dry</span><span>damp, 100%</span><span>wet</span>":`<span>${c[1]}${c[3]}</span><span>${(c[1]+c[2])/2}</span><span>${c[2]}${c[3]}${S.mode==="T"?"+":""}</span>`}</div>`;$("tip").textContent=document.body.classList.contains("touch")?"Tap any point to read its values.":"Move the mouse over any point to read its values.";
  {const q=sim().hw,h=S.h,f=v=>v.toFixed(0)+" °C",me=(v)=>v==null?"":` (the controller showed ${f(v)})`;$("hw").innerHTML=`Solar panels: <b>${f(q.T_col[h])}</b>${me(m.col&&m.col[h])}<br>Tank, bottom: <b>${f(q.T_low[h])}</b>${me(m.low&&m.low[h])}<br>Water to the taps: <b>${f(q.T_top[h])}</b>${m.out&&m.out[h]!=null?` (the controller showed ${f(m.out[h])})`:""}<br>Pump: ${q.pump[h]>.05?`running ${Math.round(q.pump[h]*60)} min in this hour`:"off"}${q.T_top[h]>=50?`<br><b>This water is hot enough to scald.</b>`:""}`}
  if($("tab").parentNode.open)$("tab").innerHTML=`<table><tr><th>Room</th><th>°C</th><th>vs outside</th><th>Humidity</th><th>At the floor</th></tr><tr><td><b>Outside</b></td><td><b>${w.T.toFixed(1)}</b></td><td></td><td><b>${Math.round(w.RH)}%</b></td><td></td></tr>`+Object.keys(NAMES).map(z=>`<tr><td>${NAMES[z]}</td><td>${val(z,"T").toFixed(1)}</td><td>${(d=>(d>0?"+":d<0?"−":"")+Math.abs(d).toFixed(1))(+(val(z,"T")-w.T).toFixed(1))}</td><td>${Math.round(val(z,"RH"))}%</td><td>${Math.round(sval(FL[z],1))}%</td></tr>`).join("")+"</table>"+(sens?`<p class="note">${sens}</p>`:"");
- document.querySelectorAll("[data-g]").forEach(b=>{const v=b.dataset.v,g=b.dataset.g;b.setAttribute("aria-pressed",g==="show"?S[v]:String(S[g])===v)});$("play").textContent=S.play?"Pause":"Play"}
+ document.querySelectorAll("[data-g]").forEach(b=>{const v=b.dataset.v,g=b.dataset.g;b.setAttribute("aria-pressed",g==="show"?S[v]:String(S[g])===v)});$("play").textContent=S.play?"Pause":"Play";$("doorsel").value=S.doors;loc(document.body)}
 const SPOTS=[["Living room veranda",1.8,4.6,1.5,9,.5,1.8],["Bedrooms veranda",4.3,6.8,9.6,18,.5,1.8],["Upstairs terrace",7.6,9.4,9.8,17.8,3.6,4.9]];
 function localWind(){const o=[];for(const[n,x0,x1,y0,y1,z0,z1]of SPOTS){let a=0,b=0,c=0;for(let i=0;i<5;i++)for(let j=0;j<12;j++)for(let k=0;k<3;k++){const x=x0+(x1-x0)*(i+.5)/5,y=y0+(y1-y0)*(j+.5)/12,z=z0+(z1-z0)*(k+.5)/3;if(isSolid(x,y,z))continue;samp(x,y,z);a+=V[0];b+=V[1];c++}a/=c;b/=c;const s=Math.hypot(a,b),d=(360-Math.atan2(b,a)*57.2958+180+360)%360;o.push(`${n}: ${s<.1?"almost still":`<b>${s.toFixed(1)} m/s</b> ${from(d)}`}`)}$("loc").innerHTML=o.join("<br>")+"<br>Walls and trees turn the wind, so it can differ from the wind above the house."}
 function change(){WX=null;if(walker){unstick();eyes()}const w=wx();vt=fall(w.rain);setField();rainReach();localWind();paint();text();dirty=true;due=!cine}
@@ -914,7 +1260,7 @@ function change(){WX=null;if(walker){unstick();eyes()}const w=wx();vt=fall(w.rai
 function between(){vt=fall(wx().rain);setField();text();dirty=true}
 const btn=(host,g,v,html)=>{const b=document.createElement("button");b.dataset.g=g;b.dataset.v=v;b.innerHTML=html;$(host).appendChild(b);b.onclick=()=>{if(g==="show")S[v]=!S[v];else if(g==="p"){S.p=+v;S.h=day().h;S.f=0;if(day().mode==="F"){S.mode="F";S.view="ground"}S.own=null;S.play=false;for(let i=0;i<NR;i++)seedDrop(i,true)}else{if(g==="view"&&walker)leave();S[g]=g==="doors"?+v:g==="mode"&&S.mode===v?"N":v}change()}};
 $("rose").innerHTML=D.rose+"<p class='note'>The compass turns with the view. Its dark arrow shows where the wind blows now. The light blue shape shows how often the wind comes from each side at that hour of the day.</p>";
-D.presets.forEach((p,i)=>btn("pre","p",i,`${p.name}<small>${p.sub}</small>`));for(const k in VIEWS)btn("view","view",k,VIEWS[k][0]);for(const k in MODES)if(k!=="N")btn("mode","mode",k,MODES[k]);btn("doors","doors",0,"Slats shut, glass open 30 cm");btn("doors","doors",1,"Slats shut, glass open");btn("doors","doors",2,"All open, nets only");btn("doors","doors",3,"House in use");btn("doors","doors",4,"All closed");btn("avgb","p",-1,"Show the average day");MN.forEach((m,i)=>$("am").add(new Option(m,i)));for(let i=1;i<32;i++)$("ad").add(new Option(i,i));{const t=new Date();S.n=doy(t.getDate(),t.getMonth())}const pickDay=n=>{if(S.p>=0){S.p=-1;S.own=null;S.play=false}S.n=n;change()};$("an").oninput=e=>pickDay(+e.target.value);$("ad").onchange=$("am").onchange=()=>pickDay(doy(+$("ad").value,+$("am").value));btn("show","show","air","Air");btn("show","show","rain","Rain");btn("show","show","trees","Trees");btn("show","show","constellations","Constellations");
+D.presets.forEach((p,i)=>btn("pre","p",i,`${p.name}<small>${p.sub.replace(/, .*/,"<em>$&</em>")}</small>`));for(const k in VIEWS)btn("view","view",k,VIEWS[k][0]);for(const k in MODES)if(k!=="N")btn("mode","mode",k,MODES[k]);btn("doors","doors",0,"Slats shut, glass open 30 cm");btn("doors","doors",1,"Slats shut, glass open");btn("doors","doors",2,"All open, nets only");btn("doors","doors",3,"House in use");btn("doors","doors",4,"All closed");btn("avgb","p",-1,"Show");$("avgb").prepend($("avgb").lastChild);{const d=$("doorsel"),b=[...$("doors").children];b.forEach((e,i)=>d.add(new Option(e.textContent,i)));d.onchange=()=>b[+d.value].click()};MN.forEach((m,i)=>$("am").add(new Option(m,i)));for(let i=1;i<32;i++)$("ad").add(new Option(i,i));{const t=new Date();S.n=doy(t.getDate(),t.getMonth())}const pickDay=n=>{if(S.p>=0){S.p=-1;S.own=null;S.play=false}S.n=n;change()};$("an").oninput=e=>pickDay(+e.target.value);$("ad").onchange=$("am").onchange=()=>pickDay(doy(+$("ad").value,+$("am").value));btn("show","show","air","Air");btn("show","show","rain","Rain");btn("show","show","trees","Trees");btn("show","show","constellations","Constellations");
 $("hour").oninput=e=>{const v=+e.target.value,h=Math.floor(v+.001);S.f=Math.max(0,+(v-h).toFixed(2));S.own=null;if(h!==S.h){S.h=h;change()}else between()};const own=()=>{S.own={dir:+$("dir").value,spd:+$("spd").value,rain:+$("rain").value};S.play=false;change()};["dir","spd","rain"].forEach(i=>$(i).oninput=own);$("back").onclick=()=>{S.own=null;change()};$("play").onclick=()=>{S.play=!S.play;S.own=null;change()};
 /* ---------- moving the camera ---------- */
 const pt=new Map();let pd=0;let dn=null;cv.addEventListener("pointerup",e=>{if(dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])<(e.pointerType==="mouse"?6:12)){if(walker&&e.pointerType==="mouse"&&!document.pointerLockElement&&cv.requestPointerLock){cv.requestPointerLock()?.catch?.(()=>{})}const b=cv.getBoundingClientRect();hover=[e.clientX-b.left,e.clientY-b.top];due=true}dn=null});cv.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const b=cv.getBoundingClientRect();hover=e.buttons?null:[e.clientX-b.left,e.clientY-b.top];due=true});cv.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"){hover=null;due=true}});cv.onpointerdown=e=>{dn=pt.size?null:[e.clientX,e.clientY];hover=null;due=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}pt.set(e.pointerId,[e.clientX,e.clientY]);pd=0};cv.onpointerup=cv.onpointercancel=e=>{pt.delete(e.pointerId);pd=0};
@@ -922,7 +1268,7 @@ const pan=(dx,dy)=>{const k=cam.r*.0011,c=Math.cos(cam.a),s=Math.sin(cam.a);cam.
 cv.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pt.set(e.pointerId,[e.clientX,e.clientY]);if(walker){if(!document.pointerLockElement){const k=e.pointerType==="mouse"?.004:.006;look(-dx,-dy,k)}return}if(pt.size===1){if(e.shiftKey||e.buttons===2)pan(dx,dy);else{cam.a-=dx*.006;cam.e=Math.min(1.54,Math.max(.06,cam.e+dy*.005))}}else{const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)cam.r=Math.min(90,Math.max(8,cam.r*pd/d));pd=d;pan(dx/2,dy/2)}};
 cv.onwheel=e=>{e.preventDefault();if(walker)return;cam.r=Math.min(90,Math.max(8,cam.r*Math.exp(e.deltaY*.001)))};cv.oncontextmenu=e=>e.preventDefault();
 /* touch: bigger controls and the walking stick follow the last thing used, so a tablet with a mouse or a laptop with a touch screen both work */
-{const mode=on=>{if(document.body.classList.contains("touch")!==on){document.body.classList.toggle("touch",on);for(const k in LB)LB[k]._w=0;dirty=true;$("tip").textContent=on?"Tap any point to read its values.":"Move the mouse over any point to read its values."}};document.body.classList.toggle("touch",HAND);addEventListener("pointerdown",e=>mode(e.pointerType!=="mouse"),true);
+{const mode=on=>{if(document.body.classList.contains("touch")!==on){document.body.classList.toggle("touch",on);for(const k in LB)LB[k]._w=0;dirty=true;$("tip").textContent=on?"Tap any point to read its values.":"Move the mouse over any point to read its values.";loc($("tip"))}};document.body.classList.toggle("touch",HAND);addEventListener("pointerdown",e=>mode(e.pointerType!=="mouse"),true);
  cv.addEventListener("lostpointercapture",e=>{pt.delete(e.pointerId);pd=0});addEventListener("blur",()=>pt.clear());
  /* Safari: two fingers move the house, not the page */
  for(const n of["gesturestart","gesturechange"])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
@@ -973,7 +1319,7 @@ function eyes(){const w=walker;w.eye=[w.x,w.y,w.eyeZ===undefined?w.z+EYE:w.eyeZ]
 function walk(name){hover=null;due=true;if(!walker){orbit={a:cam.a,e:cam.e,r:cam.r,t:cam.t.slice(),view:S.view};walker={x:0,y:0,z:0};S.view="whole";document.body.classList.add("fp");change()}walker.eyeZ=undefined;goTo(name||"Veranda");walker.eyeZ=walker.z+EYE;eyes();where()}
 function leave(){if(!walker)return;if(document.pointerLockElement)document.exitPointerLock();walker=null;Object.assign(cam,{a:orbit.a,e:orbit.e,r:orbit.r,t:orbit.t});document.body.classList.remove("fp");S.view=orbit.view;hover=null;change()}
 function where(){const w=walker;if(!w)return;let name="";const up=w.z>1.5;for(const k in D.rooms){if(k[0]==="A")continue;if((k==="S4"||k==="SAL")!==up)continue;for(const p of D.rooms[k])if(touches([0,0,...p.flatMap(q=>[q[0],q[1]])],w.x,w.y,0))name=NAMES[k]}
- if(w.z>1.8&&Math.abs(roofBelow(w.x,w.y,w.z+.05)-w.z)<.1)name="Roof";if(!name)name=up?(w.x>13.3?"Upstairs, by the stairs":"Upstairs terrace"):w.z>.1?"Stairs":w.x>13.3&&w.y>9.3&&w.x<15.6&&w.y<18.4?"Corridor":w.x>1.7&&w.x<7.1&&w.y>1.2&&w.y<18.4?"Veranda":w.x>4.8&&w.x<15.8&&w.y>1.2&&w.y<18.4?"Inside":"Garden";$("here").textContent=name}
+ if(w.z>1.8&&Math.abs(roofBelow(w.x,w.y,w.z+.05)-w.z)<.1)name="Roof";if(!name)name=up?(w.x>13.3?"Upstairs, by the stairs":"Upstairs terrace"):w.z>.1?"Stairs":w.x>13.3&&w.y>9.3&&w.x<15.6&&w.y<18.4?"Corridor":w.x>1.7&&w.x<7.1&&w.y>1.2&&w.y<18.4?"Veranda":w.x>4.8&&w.x<15.8&&w.y>1.2&&w.y<18.4?"Inside":"Garden";$("here").textContent=name;loc($("here"))}
 /* one frame of held keys */
 function keysMove(dt){if(!HELD.size&&!(walker&&(STICK[0]||STICK[1]||walker.air||walker.z+EYE!==walker.eyeZ)))return;const has=(...k)=>k.some(c=>HELD.has(c)),f=has("KeyW","ArrowUp")-has("KeyS","ArrowDown")-(walker?STICK[1]:0),r=has("KeyD","ArrowRight")-has("KeyA","ArrowLeft")+(walker?STICK[0]:0),fx=-Math.cos(cam.a),fy=-Math.sin(cam.a),rx=-Math.sin(cam.a),ry=Math.cos(cam.a),l=Math.max(1,Math.hypot(f,r));
  if(walker){const v=(has("ShiftLeft","ShiftRight")?3.6:1.7)*dt;if(f||r){walkBy((fx*f+rx*r)/l*v,(fy*f+ry*r)/l*v);where()}const flying=walker.air;if(flying)gravity(dt);const goal=walker.z+EYE,d=goal-walker.eyeZ;walker.eyeZ=flying||Math.abs(d)<.01?goal:walker.eyeZ+d*Math.min(1,dt*(d<0?7:12));eyes()}
@@ -1000,24 +1346,24 @@ document.addEventListener("pointerlockchange",()=>{const on=document.pointerLock
  addEventListener("blur",stop);document.addEventListener("visibilitychange",()=>{HELD.clear();stop()});
  document.addEventListener("focusin",e=>{if(e.target.tagName==="SELECT"||e.target.tagName==="TEXTAREA")HELD.clear()})}
 /* theme, text size, view and screen */
-{const again=()=>{applyLook();for(const k in LB)LB[k]._w=0;$("theme").textContent={auto:"Auto",light:"Light",dark:"Dark"}[LOOK.theme];$("theme").title=$("theme").ariaLabel="Colours: "+LOOK.theme+(LOOK.theme==="auto"?" (follows the system)":"");$("less").disabled=LOOK.size<=.9;$("more").disabled=LOOK.size>=1.6;room();dirty=true},SZ=[.9,1,1.15,1.3,1.45,1.6],size=d=>{let i=0;SZ.forEach((v,k)=>{if(Math.abs(v-LOOK.size)<Math.abs(SZ[i]-LOOK.size))i=k});LOOK.size=SZ[clamp(i+d,0,SZ.length-1)];again()};
- $("theme").onclick=()=>{LOOK.theme={auto:"light",light:"dark",dark:"auto"}[LOOK.theme];again()};$("less").onclick=()=>size(-1);$("more").onclick=()=>size(1);if(DARK.addEventListener)DARK.addEventListener("change",again);
+{const again=()=>{applyLook();for(const k in LB)LB[k]._w=0;$("theme").textContent={auto:"Auto",light:"Light",dark:"Dark"}[LOOK.theme];$("theme").title=$("theme").ariaLabel="Colours: "+LOOK.theme+(LOOK.theme==="auto"?" (follows the system)":"");$("lang").textContent=LOOK.lang.toUpperCase();$("lang").title="Language: English";$("lang").setAttribute("aria-label","Language: English");$("less").disabled=LOOK.size<=.9;$("more").disabled=LOOK.size>=1.6;language(LOOK.lang);room();dirty=true},SZ=[.9,1,1.15,1.3,1.45,1.6],size=d=>{let i=0;SZ.forEach((v,k)=>{if(Math.abs(v-LOOK.size)<Math.abs(SZ[i]-LOOK.size))i=k});LOOK.size=SZ[clamp(i+d,0,SZ.length-1)];again()};
+ $("theme").onclick=()=>{LOOK.theme={auto:"light",light:"dark",dark:"auto"}[LOOK.theme];again()};$("lang").onclick=()=>{LOOK.lang=LANGS[(LI+1)%3];SKYGL=null;again();due=true};$("less").onclick=()=>size(-1);$("more").onclick=()=>size(1);if(DARK.addEventListener)DARK.addEventListener("change",again);
  const start={a:cam.a,e:cam.e,r:cam.r,t:cam.t.slice()};$("home").onclick=()=>{if(walker)leave();Object.assign(cam,start,{t:start.t.slice()});hover=null;due=true;dirty=true};$("hide").onclick=()=>{$("hide").blur();cinema(1)};
  /* iPhones have no full screen for pages: the button is not shown there */
  const el=document.documentElement,go=el.requestFullscreen||el.webkitRequestFullscreen,now=()=>document.fullscreenElement||document.webkitFullscreenElement,flip=()=>{try{const p=now()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):go.call(el);if(p&&p.catch)p.catch(()=>{})}catch(e){}};
- if(!go||document.fullscreenEnabled===false&&!document.webkitFullscreenEnabled)$("screen").hidden=true;else{$("screen").onclick=()=>{$("screen").blur();flip()};const seen=()=>{$("screen").setAttribute("aria-pressed",!!now());$("screen").title=now()?"Leave full screen (F)":"Full screen (F)"};document.addEventListener("fullscreenchange",seen);document.addEventListener("webkitfullscreenchange",seen);
+ if(!go||document.fullscreenEnabled===false&&!document.webkitFullscreenEnabled)$("screen").hidden=true;else{$("screen").onclick=()=>{$("screen").blur();flip()};const seen=()=>{$("screen").setAttribute("aria-pressed",!!now());$("screen").title=now()?"Leave full screen (F)":"Full screen (F)";loc($("screen"))};document.addEventListener("fullscreenchange",seen);document.addEventListener("webkitfullscreenchange",seen);
   addEventListener("keydown",e=>{if(e.code!=="KeyF"||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/^(SELECT|TEXTAREA)$/.test(e.target.tagName))return;flip()})}
  again()}
 /* the full picture without a keyboard */
 {const b=document.createElement("button");b.id="full";b.innerHTML='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10s3-5 7.5-5 7.5 5 7.5 5-3 5-7.5 5-7.500-5-7.500-5zM4 16.5L16 3.5"/></svg>';b.setAttribute("aria-label","Show or hide all panels");b.onclick=()=>{b.blur();cinema(cine?0:1)};$("stage").appendChild(b)}
 /* the longer readings fold away */
-for(const h of[...document.querySelectorAll("aside h2")]){if(!/own weather|Wind at|Rain on|Hot water/.test(h.textContent))continue;const d=document.createElement("details"),s=document.createElement("summary");s.textContent=h.textContent;d.appendChild(s);let n=h.nextElementSibling;while(n&&n.tagName!=="H2"&&n.tagName!=="DETAILS"){const next=n.nextElementSibling;d.appendChild(n);n=next}h.replaceWith(d)}
+for(const h of[...document.querySelectorAll("aside h2")]){if(!/own weather|Wind at|Rain on|Hot water/.test(h.firstChild._e||h.textContent))continue;const d=document.createElement("details"),s=document.createElement("summary");s.textContent=h.firstChild._e||h.textContent;d.appendChild(s);let n=h.nextElementSibling;while(n&&n.tagName!=="H2"&&n.tagName!=="DETAILS"){const next=n.nextElementSibling;d.appendChild(n);n=next}h.replaceWith(d)}
 /* the value card never covers the boxes at the top */
 {const show=card;card=function(){show();const e=$("pick");if(e.hidden)return;const top=$("top"),a=e.getBoundingClientRect(),over=[...top.children].filter(c=>!c.hidden).map(c=>c.getBoundingClientRect()).filter(b=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top);if(over.length){const stage=$("stage").getBoundingClientRect(),y=Math.min(stage.height-a.height-6,Math.max(...over.map(b=>b.bottom))-stage.top+8);e.style.translate=`0 ${y-(a.top-stage.top)}px`}else e.style.translate=""}
  const clear=card;card=function(){$("pick").style.translate="";clear()}}
 /* if the graphics card drops the picture, say so and start again */
 {const lost=document.createElement("div");lost.id="lost";lost.innerHTML="<p>The 3D picture stopped.</p><button>Reload</button>";lost.hidden=true;$("stage").appendChild(lost);lost.querySelector("button").onclick=()=>location.reload();
  cv.addEventListener("webglcontextlost",e=>{e.preventDefault();lost.hidden=false;setTimeout(()=>{if(!gl.isContextLost())location.reload()},3000)});cv.addEventListener("webglcontextrestored",()=>location.reload())}
-window.__house={wind,field,STN,solid,jump,gravity,walk,leave,walkBy,blocked,floorAt,look,keysMove,HELD,get walker(){return walker},cinema,env,redraw:()=>{dirty=true;draw()},level:q=>{if(q!==undefined)quality=q;return quality},pick,sval,at,hov:(x,y)=>{hover=[x,y];card();return $("pick").innerText},paint,G,D,stepAir,stepRain,S,cam,change,wx,samp,V,air,isSolid,step:n=>{for(let i=0;i<n;i++){stepAir(.05);if(wx().rain>0)stepRain(.03,drops())}draw()}};
-(async()=>{try{await breathe();await loadFields();initGL();S.h=day().h;setField();for(let i=0;i<NA;i++){seedAir(i);age[i]=0;life[i]=rnd(1,11)}for(let i=0;i<NR;i++)seedDrop(i,true);change();if(calm){for(let i=0;i<120;i++)stepAir(.05);S.play=false}requestAnimationFrame(frame);setTimeout(background,300)}catch(e){$("txt").innerHTML="<h1>Could not start the 3D view</h1><p>"+e.message+"</p>"}})();
+window.__house={MISSING,TR,wind,field,STN,solid,jump,gravity,walk,leave,walkBy,blocked,floorAt,look,keysMove,HELD,get walker(){return walker},cinema,env,redraw:()=>{dirty=true;draw()},level:q=>{if(q!==undefined)quality=q;return quality},pick,sval,at,hov:(x,y)=>{hover=[x,y];card();return $("pick").innerText},paint,G,D,stepAir,stepRain,S,cam,change,wx,samp,V,air,isSolid,step:n=>{for(let i=0;i<n;i++){stepAir(.05);if(wx().rain>0)stepRain(.03,drops())}draw()}};
+(async()=>{try{await breathe();await loadFields();initGL();S.h=day().h;setField();for(let i=0;i<NA;i++){seedAir(i);age[i]=0;life[i]=rnd(1,11)}for(let i=0;i<NR;i++)seedDrop(i,true);change();if(calm){for(let i=0;i<120;i++)stepAir(.05);S.play=false}requestAnimationFrame(frame);setTimeout(background,300)}catch(e){$("txt").innerHTML="<h1>Could not start the 3D view</h1><p>"+e.message+"</p>";loc($("txt"))}})();
 </script></body></html>
