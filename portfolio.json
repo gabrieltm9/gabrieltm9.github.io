@@ -1,6 +1,14 @@
 [
     {
         "category": "Software",
+        "title": "House Climate Sim",
+        "subtitle": "Interactive 3D simulation of wind, rain, heat, and humidity in a house, hour by hour, with a walk-through mode",
+        "img": "/assets/img/portfolio/HouseSim.jpg",
+        "link": "/house-sim/",
+        "year": "2026"
+    },
+    {
+        "category": "Software",
         "title": "Signal",
         "subtitle": "Built an IBM seller tool that uses public company signals to prioritize accounts and personalize outreach",
         "img": "/assets/img/portfolio/Signal.jpg",
